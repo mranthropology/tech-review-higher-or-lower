@@ -1,6 +1,6 @@
-# Verge Higher or Lower
+# Tech Review Higher or Lower
 
-A streak-based guessing game. Two products from The Verge's reviews: the left one shows its score, the right one hides it. Guess whether the right one scored higher or lower. Pros and cons are shown as clues, and every card links back to the full review.
+A streak-based guessing game. Two products from published tech reviews: the left one shows its score, the right one hides it. Guess whether the right one scored higher or lower. Pros and cons are shown as clues, and every card links back to the full review.
 
 Play: open `index.html` (works from `file://`, or host the folder anywhere static, e.g. GitHub Pages).
 

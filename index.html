@@ -3,46 +3,116 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Verge Higher or Lower</title>
+<title>Tech Review Higher or Lower</title>
 <style>
-:root{--bg:#0f1115;--card:#1a1d24;--ink:#f2f3f5;--mute:#9aa1ad;--line:#2b303a;--hi:#2fd37a;--lo:#ff5a5f;--acc:#7c5cff}
-@media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6572;--line:#dde0e6}}
+:root{
+  --ink:#0b3a5b;--mute:#3f6f8f;--aqua:#18a8e8;--aqua-d:#0b72b8;
+  --green:#46c832;--green-d:#1f8f17;--orange:#ff9a2e;--orange-d:#e0560c;
+  --glass-edge:rgba(255,255,255,.95)
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:980px;margin:0 auto;padding:16px}
-header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-size:1.25rem;margin:.2em 0}
-.stats{color:var(--mute);font-variant-numeric:tabular-nums}
-.stats b{color:var(--ink)}
-.board{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+html{min-height:100%}
+body{margin:0;min-height:100vh;color:var(--ink);
+  font:16px/1.45 Frutiger,"Frutiger Linotype","Segoe UI","Myriad Pro","Trebuchet MS","Helvetica Neue",Arial,sans-serif;
+  background:linear-gradient(180deg,#3fb6ee 0%,#8fdcfb 38%,#d8f6ff 70%,#f2fff4 100%) fixed}
+/* floating bubbles */
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+   radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(255,255,255,.25) 40%,rgba(255,255,255,.08) 62%,rgba(255,255,255,0) 64%) 8% 14%/120px 120px no-repeat,
+   radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(255,255,255,.2) 40%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 64%) 88% 22%/180px 180px no-repeat,
+   radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(255,255,255,.2) 40%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 64%) 74% 62%/80px 80px no-repeat,
+   radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(255,255,255,.2) 40%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 64%) 4% 58%/150px 150px no-repeat,
+   radial-gradient(circle at 32% 28%,rgba(255,255,255,.9),rgba(255,255,255,.2) 40%,rgba(255,255,255,.06) 62%,rgba(255,255,255,0) 64%) 46% 8%/60px 60px no-repeat}
+/* rolling grass hills */
+body::after{content:"";position:fixed;left:-5%;right:-5%;bottom:0;height:26vh;z-index:-1;pointer-events:none;
+  background:
+   radial-gradient(ellipse 55% 100% at 25% 100%,#8be85a 0,#4cc634 62%,rgba(76,198,52,0) 63%),
+   radial-gradient(ellipse 60% 85% at 78% 100%,#6fd646 0,#2f9c25 64%,rgba(47,156,37,0) 65%)}
+main{position:relative;max-width:980px;margin:0 auto;padding:18px 16px 28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 18px;border-radius:999px;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#5fd0ff 0%,#1da4ea 48%,#0f86cf 52%,#2bb4f0 100%);
+  border:1px solid var(--glass-edge);box-shadow:0 6px 18px rgba(8,90,150,.35),inset 0 1px 0 #fff}
+header::before{content:"";position:absolute;left:0;right:0;top:0;height:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,.12));pointer-events:none}
+h1{position:relative;font-size:1.3rem;margin:0;color:#fff;text-shadow:0 1px 2px rgba(0,60,110,.55)}
+.stats{position:relative;font-variant-numeric:tabular-nums}
+header .stats{color:#fff;text-shadow:0 1px 2px rgba(0,60,110,.55);font-weight:600}
+header .stats b{font-size:1.15em}
+.intro{margin:14px 4px 0;color:#0a3350;font-weight:600;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+.controls{display:flex;align-items:center;gap:10px;margin:10px 4px 0;font-weight:600;color:#0a3350;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+/* glossy switch */
+.switch{position:relative;width:56px;height:28px;flex:0 0 auto}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;border-radius:999px;background:linear-gradient(180deg,#9fb6c4,#cfdde6);
+  border:1px solid #fff;box-shadow:inset 0 2px 5px rgba(0,40,70,.35),0 1px 3px rgba(0,60,100,.25);transition:.2s}
+.switch span::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#fff,#e6f4ff 45%,#9ccbe8);box-shadow:0 2px 4px rgba(0,50,90,.45);transition:.2s}
+.switch input:checked+span{background:linear-gradient(180deg,#1f9a12,#5fe040)}
+.switch input:checked+span::after{left:30px}
+.switch input:focus-visible+span{outline:3px solid #fff;outline-offset:2px}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
 @media(max-width:700px){.board{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.year{color:var(--mute);font-size:.85rem}
-.name{font-size:1.3rem;font-weight:700;margin:0}
-.score{font-size:3rem;font-weight:800;line-height:1}
-.score small{font-size:1rem;color:var(--mute);font-weight:500}
-.score.hidden{color:var(--acc)}
-h3{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px;color:var(--mute)}
+/* glass cards */
+.card{position:relative;overflow:hidden;border-radius:22px;padding:18px;display:flex;flex-direction:column;gap:10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.5));
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border:1px solid var(--glass-edge);
+  box-shadow:0 10px 28px rgba(10,100,160,.28),inset 0 1px 0 #fff,inset 0 -10px 24px rgba(120,210,255,.25)}
+.card::before{content:"";position:absolute;left:-10%;right:-10%;top:-60%;height:95%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(255,255,255,.65),rgba(255,255,255,0));pointer-events:none}
+.card>*{position:relative}
+.year{color:var(--mute);font-size:.85rem;font-weight:600;letter-spacing:.04em}
+.name{font-size:1.3rem;font-weight:700;margin:0;color:#073150}
+.score{font-size:3.2rem;font-weight:800;line-height:1;color:#0a5c96;text-shadow:0 2px 0 #fff,0 4px 10px rgba(20,140,220,.35)}
+.score small{font-size:1rem;color:var(--mute);font-weight:600;text-shadow:none}
+.score.hidden{color:#18a8e8}
+h3{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;margin:6px 0 2px;color:var(--mute)}
 ul{margin:0;padding-left:1.1em}
 li{margin:2px 0}
-.pros li::marker{color:var(--hi)}.cons li::marker{color:var(--lo)}
-a{color:var(--acc)}
-.actions{display:flex;gap:10px;margin:14px 0}
-button{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;cursor:pointer;color:#fff}
-#hi{background:var(--hi);color:#06210f}#lo{background:var(--lo)}#next{background:var(--acc);display:none}
-button:disabled{opacity:.4;cursor:default}
-#msg{min-height:1.6em;font-weight:700;text-align:center}
-.ok{color:var(--hi)}.bad{color:var(--lo)}
-footer{color:var(--mute);font-size:.8rem;margin-top:18px}
+.pros li::marker{color:var(--green-d)}.cons li::marker{color:var(--orange-d)}
+a{color:#0b6fb3;font-weight:600}
+.actions{display:flex;gap:12px;margin:16px 0 8px}
+/* glossy aqua buttons */
+button{position:relative;overflow:hidden;flex:1;font:inherit;font-weight:700;font-size:1.05rem;letter-spacing:.02em;
+  border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:14px 18px;cursor:pointer;color:#fff;
+  text-shadow:0 1px 2px rgba(0,40,70,.5);box-shadow:0 5px 14px rgba(8,80,130,.35),inset 0 -3px 8px rgba(0,0,0,.15);
+  transition:transform .08s,filter .15s}
+button::after{content:"";position:absolute;left:4%;right:4%;top:3px;height:46%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.18));pointer-events:none}
+button:hover:not(:disabled){filter:brightness(1.07)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#hi{background:linear-gradient(180deg,#8cf060,#2fb41e 55%,#46c832)}
+#lo{background:linear-gradient(180deg,#ffc15e,#ee6a10 55%,#ff9a2e)}
+#next{background:linear-gradient(180deg,#6fd6ff,#0f86cf 55%,#2bb4f0);display:none}
+button:disabled{opacity:.45;cursor:default;box-shadow:none}
+#msg{min-height:1.7em;font-weight:800;text-align:center;font-size:1.1rem;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.ok{color:#177a10}.bad{color:#c2410c}
+#shareBtn{display:none;flex:0 0 auto;margin:6px auto 8px;padding:10px 22px;font-size:.95rem;
+  background:linear-gradient(180deg,#6fd6ff,#0f86cf 55%,#2bb4f0)}
+#sharePanel{display:none;flex-direction:column;align-items:center;gap:10px;margin:8px 0 14px}
+#sharePanel canvas{width:100%;max-width:480px;height:auto;border-radius:18px;box-shadow:0 8px 22px rgba(8,80,130,.35)}
+#sharePanel .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#sharePanel .row button{flex:0 0 auto;padding:10px 18px;font-size:.95rem;background:linear-gradient(180deg,#6fd6ff,#0f86cf 55%,#2bb4f0)}
+#shNote{color:#0a3350;font-weight:600}
+footer{margin-top:20px;padding:12px 16px;border-radius:16px;font-size:.8rem;color:#0a3350;
+  background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <h1>Verge Higher or Lower</h1>
+  <h1>Tech Review Higher or Lower</h1>
   <div class="stats">Streak <b id="streak">0</b> · Best <b id="best">0</b></div>
 </header>
-<p class="stats">Is the product on the right scored higher or lower than the one on the left? Verge scores run 1–10.</p>
+<p class="intro">Is the product on the right scored higher or lower than the one on the left? Review scores run 1–10.</p>
+<label class="controls">
+  <span class="switch"><input type="checkbox" id="hard" aria-label="Hard mode"><span></span></span>
+  Hard mode <span style="font-weight:500">(no pros &amp; cons)</span>
+</label>
 <div class="board">
   <section class="card" id="left"></section>
   <section class="card" id="right"></section>
@@ -53,16 +123,30 @@ footer{color:var(--mute);font-size:.8rem;margin-top:18px}
   <button id="next">Next →</button>
 </div>
 <div id="msg" role="status"></div>
-<footer>Scores, pros and cons are from <a href="https://www.theverge.com/reviews" target="_blank" rel="noopener">The Verge</a> reviews. Each card links to the full review. A fan project, not affiliated with The Verge. Year = year the review was published.</footer>
+<div style="text-align:center"><button id="shareBtn">Share score</button></div>
+<div id="sharePanel">
+  <canvas id="bug" width="1200" height="300" aria-label="Score bug preview"></canvas>
+  <div class="row">
+    <button id="shDownload">Download image</button>
+    <button id="shShare">Share…</button>
+    <button id="shCopy">Copy text</button>
+  </div>
+  <div class="stats" id="shNote"></div>
+</div>
+<footer>Scores, pros and cons come from <a href="https://www.theverge.com/reviews" target="_blank" rel="noopener">The Verge</a>'s published reviews, and each card links to the full review. This is an unofficial fan project, not affiliated with or endorsed by The Verge or Vox Media. Year = year the review was published.</footer>
 </main>
 <script src="data/reviews.js"></script>
 <script>
 (function(){
   const DATA=(window.REVIEWS||[]).filter(r=>r.score>0);
   const $=id=>document.getElementById(id);
-  let left,right,streak=0,best=0,locked=false;
-  try{best=+localStorage.getItem('vhl-best')||0}catch(e){}
-  $('best').textContent=best;
+  const TITLE='Tech Review Higher or Lower';
+  let left,right,streak=0,best=0,locked=false,lastRun=0,hard=false;
+  const bestKey=()=>hard?'trhl-best-hard':'trhl-best';
+  try{hard=localStorage.getItem('trhl-hard')==='1'}catch(e){}
+  function loadBest(){best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}$('best').textContent=best}
+  function saveBest(){try{localStorage.setItem(bestKey(),best)}catch(e){}}
+  $('hard').checked=hard;loadBest();
   const pick=()=>DATA[Math.floor(Math.random()*DATA.length)];
   function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function list(title,cls,items){
@@ -77,8 +161,10 @@ footer{color:var(--mute);font-size:.8rem;margin-top:18px}
     s.append(document.createTextNode(hide?'?':r.score));
     s.append(el('small',null,' / 10'));
     node.append(s);
-    if(r.pros.length)node.append(list('Pros','pros',r.pros));
-    if(r.cons.length)node.append(list('Cons','cons',r.cons));
+    if(!hard){
+      if(r.pros.length)node.append(list('Pros','pros',r.pros));
+      if(r.cons.length)node.append(list('Cons','cons',r.cons));
+    }
     if(!hide){const a=el('a',null,'Read the full review ↗');a.href=r.url;a.target='_blank';a.rel='noopener';node.append(a)}
   }
   function round(first){
@@ -88,23 +174,88 @@ footer{color:var(--mute);font-size:.8rem;margin-top:18px}
     render($('left'),left,false);render($('right'),right,true);
     $('msg').textContent='';$('msg').className='';
     $('hi').disabled=$('lo').disabled=false;$('next').style.display='none';locked=false;
+    if(first){lastRun=0;$('sharePanel').style.display='none'}
+    syncShare();
   }
   function guess(higher){
     if(locked)return;locked=true;
     const ok=higher?right.score>left.score:right.score<left.score;
     render($('right'),right,false);
     $('hi').disabled=$('lo').disabled=true;
-    if(ok){streak++;$('msg').textContent='Correct!';$('msg').className='ok'}
-    else{$('msg').textContent='Nope. Streak over at '+streak+'.';$('msg').className='bad';
-      if(streak>best){best=streak;try{localStorage.setItem('vhl-best',best)}catch(e){}}streak=0}
-    if(ok&&streak>best){best=streak;try{localStorage.setItem('vhl-best',best)}catch(e){}}
+    if(ok){streak++;lastRun=streak;$('msg').textContent='Correct!';$('msg').className='ok'}
+    else{lastRun=streak;$('msg').textContent='Nope. Streak over at '+streak+'.';$('msg').className='bad';
+      if(streak>best){best=streak;saveBest()}streak=0}
+    if(ok&&streak>best){best=streak;saveBest()}
     $('streak').textContent=streak;$('best').textContent=best;
     $('next').textContent=ok?'Next →':'Play again →';$('next').style.display='block';
     $('next').dataset.ok=ok?'1':'0';
+    syncShare();
   }
+  /* ---- hard mode ---- */
+  $('hard').onchange=()=>{
+    hard=$('hard').checked;
+    try{localStorage.setItem('trhl-hard',hard?'1':'0')}catch(e){}
+    streak=0;$('streak').textContent=0;loadBest();   // new mode = new run, its own best
+    if(DATA.length>1)round(true);
+  };
+  /* ---- score bug / sharing ---- */
+  function shareScore(){return streak>0?streak:lastRun}
+  function shareText(){return TITLE+(hard?' (hard mode)':'')+': streak '+shareScore()+' (best '+best+')'}
+  function drawBug(){
+    const c=$('bug'),g=c.getContext('2d'),W=c.width,H=c.height,s=shareScore();
+    const F='"Segoe UI",Frutiger,"Myriad Pro","Trebuchet MS",system-ui,-apple-system,sans-serif';
+    g.clearRect(0,0,W,H);
+    const rr=(x,y,w,h,r)=>{g.beginPath();g.roundRect(x,y,w,h,r)};
+    // glossy aqua bar
+    let gr=g.createLinearGradient(0,0,0,H);
+    gr.addColorStop(0,'#62d2ff');gr.addColorStop(.5,'#1da4ea');gr.addColorStop(.52,'#0f86cf');gr.addColorStop(1,'#2bb4f0');
+    rr(0,0,W,H,150);g.fillStyle=gr;g.fill();
+    g.save();rr(0,0,W,H,150);g.clip();
+    gr=g.createLinearGradient(0,0,0,H/2);
+    gr.addColorStop(0,'rgba(255,255,255,.7)');gr.addColorStop(1,'rgba(255,255,255,.12)');
+    g.fillStyle=gr;g.fillRect(0,0,W,H/2);
+    g.restore();
+    g.lineWidth=6;g.strokeStyle='rgba(255,255,255,.95)';rr(3,3,W-6,H-6,147);g.stroke();
+    // glossy green badge
+    const bx=150,by=H/2,br=96;
+    gr=g.createRadialGradient(bx-30,by-40,10,bx,by,br);
+    gr.addColorStop(0,'#c9ff9e');gr.addColorStop(.5,'#46c832');gr.addColorStop(1,'#1f8f17');
+    g.beginPath();g.arc(bx,by,br,0,7);g.fillStyle=gr;g.fill();
+    g.lineWidth=5;g.strokeStyle='#fff';g.stroke();
+    g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.ellipse(bx,by-42,70,38,0,0,7);g.fill();
+    g.fillStyle='#fff';g.textBaseline='middle';g.textAlign='center';
+    g.shadowColor='rgba(0,60,20,.6)';g.shadowBlur=6;g.shadowOffsetY=2;
+    g.font='800 76px '+F;g.fillText('H/L',bx,by+8);
+    // title text
+    g.textAlign='left';g.shadowColor='rgba(0,50,100,.6)';g.shadowBlur=6;g.shadowOffsetY=2;
+    g.fillStyle='#fff';g.font='800 62px '+F;g.fillText('TECH REVIEW',290,86);
+    g.fillStyle='#d8f3ff';g.font='700 46px '+F;g.fillText('HIGHER OR LOWER',290,150);
+    g.font='600 36px '+F;g.fillText('BEST '+best+(hard?'  ·  HARD MODE':''),290,214);
+    // streak number
+    g.textAlign='right';g.fillStyle='#fff';g.shadowColor='rgba(0,50,100,.6)';g.shadowBlur=10;
+    g.font='800 170px '+F;g.fillText(String(s),W-130,H/2-14);
+    g.shadowColor='transparent';g.fillStyle='#d8f3ff';g.font='700 32px '+F;g.fillText('STREAK',W-130,H-60);
+  }
+  function openShare(){drawBug();$('sharePanel').style.display='flex';$('shNote').textContent='';
+    $('shShare').style.display=navigator.share?'':'none';
+    $('sharePanel').scrollIntoView({behavior:'smooth',block:'nearest'})}
+  function blobOf(){return new Promise(res=>$('bug').toBlob(res,'image/png'))}
+  $('shareBtn').onclick=openShare;
+  $('shDownload').onclick=async()=>{const b=await blobOf(),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='tech-review-higher-lower-streak-'+shareScore()+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  $('shShare').onclick=async()=>{try{
+    const b=await blobOf(),f=new File([b],'score.png',{type:'image/png'});
+    const d=(navigator.canShare&&navigator.canShare({files:[f]}))?{files:[f],text:shareText()}:{text:shareText()};
+    await navigator.share(d)}catch(e){}};
+  $('shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText());$('shNote').textContent='Copied!'}
+    catch(e){$('shNote').textContent=shareText()}};
+  function syncShare(){$('shareBtn').style.display=shareScore()>0?'inline-block':'none';
+    if($('sharePanel').style.display==='flex')drawBug()}
+
   $('hi').onclick=()=>guess(true);$('lo').onclick=()=>guess(false);
   $('next').onclick=()=>{round($('next').dataset.ok!=='1')};
   document.addEventListener('keydown',e=>{
+    if(e.target&&e.target.id==='hard')return;
     if(e.key==='ArrowUp')guess(true);else if(e.key==='ArrowDown')guess(false);
     else if((e.key==='Enter'||e.key==='ArrowRight')&&$('next').style.display==='block')$('next').click();
   });

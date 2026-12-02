@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verge Higher or Lower</title>
+<style>
+:root{--bg:#0f1115;--card:#1a1d24;--ink:#f2f3f5;--mute:#9aa1ad;--line:#2b303a;--hi:#2fd37a;--lo:#ff5a5f;--acc:#7c5cff}
+@media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--ink:#14161a;--mute:#5d6572;--line:#dde0e6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:16px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:1.25rem;margin:.2em 0}
+.stats{color:var(--mute);font-variant-numeric:tabular-nums}
+.stats b{color:var(--ink)}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:700px){.board{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.year{color:var(--mute);font-size:.85rem}
+.name{font-size:1.3rem;font-weight:700;margin:0}
+.score{font-size:3rem;font-weight:800;line-height:1}
+.score small{font-size:1rem;color:var(--mute);font-weight:500}
+.score.hidden{color:var(--acc)}
+h3{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 2px;color:var(--mute)}
+ul{margin:0;padding-left:1.1em}
+li{margin:2px 0}
+.pros li::marker{color:var(--hi)}.cons li::marker{color:var(--lo)}
+a{color:var(--acc)}
+.actions{display:flex;gap:10px;margin:14px 0}
+button{flex:1;font:inherit;font-weight:700;border:0;border-radius:12px;padding:14px;cursor:pointer;color:#fff}
+#hi{background:var(--hi);color:#06210f}#lo{background:var(--lo)}#next{background:var(--acc);display:none}
+button:disabled{opacity:.4;cursor:default}
+#msg{min-height:1.6em;font-weight:700;text-align:center}
+.ok{color:var(--hi)}.bad{color:var(--lo)}
+footer{color:var(--mute);font-size:.8rem;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Verge Higher or Lower</h1>
+  <div class="stats">Streak <b id="streak">0</b> · Best <b id="best">0</b></div>
+</header>
+<p class="stats">Is the product on the right scored higher or lower than the one on the left? Verge scores run 1–10.</p>
+<div class="board">
+  <section class="card" id="left"></section>
+  <section class="card" id="right"></section>
+</div>
+<div class="actions">
+  <button id="hi">Higher ▲</button>
+  <button id="lo">Lower ▼</button>
+  <button id="next">Next →</button>
+</div>
+<div id="msg" role="status"></div>
+<footer>Scores, pros and cons are from <a href="https://www.theverge.com/reviews" target="_blank" rel="noopener">The Verge</a> reviews. Each card links to the full review. A fan project, not affiliated with The Verge. Year = year the review was published.</footer>
+</main>
+<script src="data/reviews.js"></script>
+<script>
+(function(){
+  const DATA=(window.REVIEWS||[]).filter(r=>r.score>0);
+  const $=id=>document.getElementById(id);
+  let left,right,streak=0,best=0,locked=false;
+  try{best=+localStorage.getItem('vhl-best')||0}catch(e){}
+  $('best').textContent=best;
+  const pick=()=>DATA[Math.floor(Math.random()*DATA.length)];
+  function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function list(title,cls,items){
+    const w=el('div',cls);w.append(el('h3',null,title));
+    const u=el('ul');items.slice(0,4).forEach(i=>u.append(el('li',null,i)));w.append(u);return w;
+  }
+  function render(node,r,hide){
+    node.replaceChildren();
+    node.append(el('div','year',r.year));
+    node.append(el('h2','name',r.name));
+    const s=el('div','score'+(hide?' hidden':''));
+    s.append(document.createTextNode(hide?'?':r.score));
+    s.append(el('small',null,' / 10'));
+    node.append(s);
+    if(r.pros.length)node.append(list('Pros','pros',r.pros));
+    if(r.cons.length)node.append(list('Cons','cons',r.cons));
+    if(!hide){const a=el('a',null,'Read the full review ↗');a.href=r.url;a.target='_blank';a.rel='noopener';node.append(a)}
+  }
+  function round(first){
+    if(first){const sevens=DATA.filter(r=>r.score===7);left=sevens.length?sevens[Math.floor(Math.random()*sevens.length)]:pick()}else left=right;
+    let tries=0;
+    do{right=pick();tries++}while((right.score===left.score||right===left)&&tries<200);
+    render($('left'),left,false);render($('right'),right,true);
+    $('msg').textContent='';$('msg').className='';
+    $('hi').disabled=$('lo').disabled=false;$('next').style.display='none';locked=false;
+  }
+  function guess(higher){
+    if(locked)return;locked=true;
+    const ok=higher?right.score>left.score:right.score<left.score;
+    render($('right'),right,false);
+    $('hi').disabled=$('lo').disabled=true;
+    if(ok){streak++;$('msg').textContent='Correct!';$('msg').className='ok'}
+    else{$('msg').textContent='Nope. Streak over at '+streak+'.';$('msg').className='bad';
+      if(streak>best){best=streak;try{localStorage.setItem('vhl-best',best)}catch(e){}}streak=0}
+    if(ok&&streak>best){best=streak;try{localStorage.setItem('vhl-best',best)}catch(e){}}
+    $('streak').textContent=streak;$('best').textContent=best;
+    $('next').textContent=ok?'Next →':'Play again →';$('next').style.display='block';
+    $('next').dataset.ok=ok?'1':'0';
+  }
+  $('hi').onclick=()=>guess(true);$('lo').onclick=()=>guess(false);
+  $('next').onclick=()=>{round($('next').dataset.ok!=='1')};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowUp')guess(true);else if(e.key==='ArrowDown')guess(false);
+    else if((e.key==='Enter'||e.key==='ArrowRight')&&$('next').style.display==='block')$('next').click();
+  });
+  if(DATA.length<2){$('msg').textContent='No data yet. Run scraper.py then build.py.'}else round(true);
+})();
+</script>
+</body>
+</html>

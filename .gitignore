@@ -1,0 +1,4 @@
+data/cache/
+scrape.log
+.claude/
+.DS_Store
